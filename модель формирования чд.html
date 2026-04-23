@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Чёрные дыры: от микро-коллапса до космического монстра | Интерактивная модель</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #020617, #000000);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', 'Inter', system-ui, sans-serif;
+            padding: 24px;
+        }
+
+        .dashboard {
+            max-width: 1500px;
+            width: 100%;
+            background: rgba(8, 14, 26, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 2.5rem;
+            padding: 1.8rem;
+            border: 1px solid rgba(70, 130, 255, 0.3);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.6);
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(120deg, #f0f4ff, #8ab3ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7e95c0;
+            font-size: 0.8rem;
+            margin-top: 6px;
+            border-bottom: 1px dashed #2a3e60;
+            display: inline-block;
+            width: auto;
+            padding-bottom: 6px;
+        }
+
+        .controls {
+            background: rgba(12, 20, 35, 0.85);
+            border-radius: 2rem;
+            padding: 1rem 1.8rem;
+            margin: 1.2rem 0 1.8rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theory-box {
+            flex: 2;
+        }
+
+        .theory-box label {
+            color: #bbd4ff;
+            font-weight: 500;
+            margin-right: 12px;
+        }
+
+        select {
+            background: #071124;
+            border: 1px solid #2f5190;
+            color: #eef3ff;
+            padding: 8px 20px;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            width: 280px;
+        }
+
+        .speed-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .speed-box label {
+            color: #bbd4ff;
+            margin-right: 12px;
+        }
+
+        input[type="range"] {
+            width: 180px;
+            background: #19273e;
+            height: 4px;
+            border-radius: 5px;
+        }
+
+        .speed-val {
+            background: #010c1c;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #ffd966;
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+
+        .canvas-panel {
+            background: radial-gradient(ellipse at 30% 20%, #03070f, #000000);
+            border-radius: 2rem;
+            padding: 0.8rem;
+            border: 1px solid #2f4980;
+        }
+
+        canvas {
+            width: 100%;
+            display: block;
+            border-radius: 1.5rem;
+            background: radial-gradient(circle at 30% 20%, #03070f, #000);
+            cursor: pointer;
+        }
+
+        .info-panel {
+            background: rgba(8, 15, 28, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 1px solid rgba(80, 140, 240, 0.5);
+        }
+
+        .theory-name {
+            font-size: 1.45rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #95b9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-left: 5px solid #3a7bff;
+            padding-left: 16px;
+        }
+
+        .theory-desc {
+            font-size: 0.88rem;
+            line-height: 1.45;
+            color: #ccdefa;
+            text-align: justify;
+        }
+
+        .conditions {
+            background: #030c1ccc;
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+            border-left: 3px solid #ffb347;
+        }
+
+        .conditions p {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #ffda9e;
+            margin-bottom: 6px;
+        }
+
+        .conditions ul {
+            margin-left: 1.2rem;
+            font-size: 0.75rem;
+            color: #d0e2ff;
+        }
+
+        .stats {
+            background: #030a16b3;
+            border-radius: 1.2rem;
+            padding: 0.7rem 1rem;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #253e62;
+            padding: 6px 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #eef3ff;
+        }
+
+        .stat span:first-child {
+            color: #bfd6ff;
+        }
+        .stat span:last-child {
+            color: #ffeaac;
+            font-weight: 500;
+        }
+
+        .completion-badge {
+            margin-top: 0.3rem;
+            font-size: 0.75rem;
+            text-align: center;
+            background: #0a1424;
+            border-radius: 40px;
+            padding: 5px;
+            transition: 0.2s;
+            color: #bbd9ff;
+        }
+
+        .completed {
+            background: #1e4a2e;
+            color: #d0ffdd;
+            box-shadow: 0 0 8px #00ff88;
+            font-weight: bold;
+        }
+
+        .source {
+            font-size: 0.65rem;
+            color: #a0bbdf;
+            border-top: 1px solid #1e3450;
+            padding-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6b8ab0;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 780px) {
+            .grid-main {
+                grid-template-columns: 1fr;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div style="text-align: center;">
+        <h1>⚫ ФОРМИРОВАНИЕ ЧЁРНЫХ ДЫР: ОТ МИКРОКОЛЛАПСА К ГОРИЗОНТУ</h1>
+        <div class="sub">двухуровневая модель: внутренний процесс → финальная чёрная дыра • 4 теории</div>
+    </div>
+
+    <div class="controls">
+        <div class="theory-box">
+            <label>🌀 ТЕОРИЯ ВОЗНИКНОВЕНИЯ</label>
+            <select id="theorySelect">
+                <option value="collapse">⭐ Гравитационный коллапс звезды</option>
+                <option value="primordial">🌌 Первичные чёрные дыры (PBHs)</option>
+                <option value="directcollapse">💫 Прямой коллапс газа (DCBH)</option>
+                <option value="hierarchical">🔁 Иерархические слияния</option>
+            </select>
+        </div>
+        <div class="speed-box">
+            <label>⏩ СКОРОСТЬ ФОРМИРОВАНИЯ</label>
+            <input type="range" id="speedSlider" min="0.2" max="2.8" step="0.01" value="1.0">
+            <span id="speedValueDisplay" class="speed-val">1.00x</span>
+        </div>
+    </div>
+
+    <div class="grid-main">
+        <div class="canvas-panel">
+            <canvas id="bhCanvas" width="600" height="500" style="width:100%; height:auto; aspect-ratio:600/500"></canvas>
+        </div>
+        <div class="info-panel">
+            <div class="theory-name" id="theoryTitle">Гравитационный коллапс звезды</div>
+            <div class="theory-desc" id="theoryDesc"></div>
+            <div class="conditions" id="conditionsBlock">
+                <p>⚙️ КЛЮЧЕВЫЕ УСЛОВИЯ:</p>
+                <ul id="conditionsList">
+                    <li>M_zams > 20 M☉</li>
+                    <li>Железное ядро превышает предел Чандрасекара</li>
+                    <li>Отсутствие эффективной поддержки нейтронным давлением</li>
+                </ul>
+            </div>
+            <div class="stats">
+                <div class="stat"><span>🌡️ ФАЗА ЭВОЛЮЦИИ:</span><span id="phaseStat" style="color:#ffeaac;">Внутренний коллапс</span></div>
+                <div class="stat"><span>⚫ МАССА (M☉):</span><span id="massStat">12.5 M☉</span></div>
+                <div class="stat"><span>🌀 ГОРИЗОНТ (км):</span><span id="radiusStat">36.9 км</span></div>
+                <div class="stat"><span>🔥 ТЕМП. АККРЕЦИИ (10⁶K):</span><span id="tempStat">2.3</span></div>
+                <div class="stat"><span>✨ ПАРАМЕТР ВРАЩЕНИЯ a/M:</span><span id="spinStat">0.42</span></div>
+            </div>
+            <div class="completion-badge" id="completionBadge">
+                ⚫ ФОРМИРОВАНИЕ НЕ ЗАВЕРШЕНО
+            </div>
+            <div class="source" id="sourceRef"></div>
+        </div>
+    </div>
+    <footer>🔬 Двухфазная визуализация: <strong>0–50% прогресса</strong> — микромасштаб (коллапс ядра, флуктуации, слияние), <strong>50–100%</strong> — рост чёрной дыры до финальных размеров.</footer>
+</div>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('bhCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 500;
+
+        // ------ ТЕОРИИ С ПАРАМЕТРАМИ (соответствие двухфазной анимации) ------
+        const theories = {
+            collapse: {
+                name: "⭐ ГРАВИТАЦИОННЫЙ КОЛЛАПС ЗВЕЗДЫ",
+                desc: "Звезда с начальной массой >20 M☉ исчерпывает термоядерное топливо, железное ядро коллапсирует за доли секунды, формируя черную дыру звёздной массы.",
+                conditions: ["M_звезды (ZAMS) > 20 M☉", "Железное ядро превышает предел Чандрасекара (≈1.4 M☉)", "Отсутствие устойчивого состояния после взрыва", "Давление вырожденных нейтронов не останавливает коллапс"],
+                source: "Fryer+2024; Oppenheimer & Snyder 1939; Misner, Thorne, Wheeler",
+                getParams: (p) => {
+                    let mass = 3 + p * 55;
+                    let spin = 0.1 + p * 0.75;
+                    let temp = 0.5 + p * 4.2;
+                    let phase = p<0.5? "Внутренний коллапс железного ядра" : (p<0.8? "Формирование горизонта событий" : "Аккреция / финальная ЧД");
+                    let radius_km = (2*6.6743e-11*mass*1.989e30/9e16)/1000;
+                    return {mass: mass.toFixed(1), spin: spin.toFixed(2), temp: temp.toFixed(1), phase, radius: radius_km.toFixed(1)};
+                }
+            },
+            primordial: {
+                name: "🌀 ПЕРВИЧНЫЕ ЧЁРНЫЕ ДЫРЫ (PBHs)",
+                desc: "Квантовые флуктуации плотности в эпоху инфляции (<10⁻³² с после Большого Взрыва) коллапсируют в черные дыры. Кандидаты на темную материю.",
+                conditions: ["Амплитуда первичных возмущений > δ_c (∼0.7)", "Размер возмущения превышает гравитационный радиус", "Отсутствие значительного давления излучения"],
+                source: "Carr & Hawking 1974; Carr & Kühnel 2020; Zel'dovich & Novikov",
+                getParams: (p) => {
+                    let mass = 0.01 + p * 150;
+                    let spin = 0.05 + p * 0.55;
+                    let temp = 0.6 + p * 3.0;
+                    let phase = p<0.5? "Квантовая флуктуация / коллапс сверхплотности" : (p<0.8? "Образование микро-горизонта" : "Первичная ЧД / возможное испарение");
+                    let radius_km = (2*6.6743e-11*mass*1.989e30/9e16)/1000;
+                    if(mass<0.5) radius_km = radius_km * 1e3;
+                    return {mass: mass.toFixed(2), spin: spin.toFixed(2), temp: temp.toFixed(1), phase, radius: radius_km>0.01?radius_km.toFixed(2):"0.02"};
+                }
+            },
+            directcollapse: {
+                name: "💫 ПРЯМОЙ КОЛЛАПС ГАЗА (DCBH)",
+                desc: "Огромное облако первичного газа (H, He) коллапсирует без фрагментации, образуя массивный зародыш (10⁴–10⁶ M☉) сверхмассивной чёрной дыры.",
+                conditions: ["Поток Lyman-Werner UV-фотонов разрушает H₂", "Металличность газа Z < 10⁻⁴ Z☉", "Масса облака > 10⁴ M☉", "Охлаждение подавлено → нет звездообразования"],
+                source: "Latif & Ferrara (2016); Zwick, Tiede, Mayer (2026); Bromm & Loeb",
+                getParams: (p) => {
+                    let mass = 3000 + p * 197000;
+                    let spin = 0.08 + p * 0.65;
+                    let temp = 1.0 + p * 5.2;
+                    let phase = p<0.5? "Схлопывание протогалактического облака" : (p<0.8? "Прямой коллапс без фрагментации" : "Сверхмассивный зародыш (seed)");
+                    let radius_km = (2*6.6743e-11*mass*1.989e30/9e16)/1000;
+                    return {mass: mass.toExponential(2), spin: spin.toFixed(2), temp: temp.toFixed(1), phase, radius: radius_km.toExponential(2)};
+                }
+            },
+            hierarchical: {
+                name: "🔁 ИЕРАРХИЧЕСКИЕ СЛИЯНИЯ",
+                desc: "Чёрные дыры звёздных масс динамически захватываются в плотных скоплениях, многократно сливаются, образуя промежуточные и сверхмассивные чёрные дыры.",
+                conditions: ["Высокая плотность звёздного скопления", "Наличие популяции ЧД звёздных масс", "Достаточное время для динамических встреч и слияний по GW"],
+                source: "Villalobos-Ramirez+2020; GWTC-3 (LIGO); Greene, Strader, Ho (2020)",
+                getParams: (p) => {
+                    let mass = 8 + Math.pow(p, 1.4)*5000;
+                    let spin = 0.2 + p * 0.7;
+                    let temp = 0.8 + p * 4.5;
+                    let phase = p<0.5? "Сближение и слияние бинарной системы" : (p<0.8? "Слияние + гравитационные волны" : "Промежуточная / иерархическая ЧД");
+                    let radius_km = (2*6.6743e-11*mass*1.989e30/9e16)/1000;
+                    return {mass: mass.toFixed(0), spin: spin.toFixed(2), temp: temp.toFixed(1), phase, radius: radius_km.toFixed(1)};
+                }
+            }
+        };
+
+        let currentTheoryKey = "collapse";
+        let formationProgress = 0.0;
+        let speed = 1.0;
+        let lastTime = 0;
+
+        // DOM references
+        const theorySelect = document.getElementById('theorySelect');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValueSpan = document.getElementById('speedValueDisplay');
+        const theoryTitleSpan = document.getElementById('theoryTitle');
+        const theoryDescSpan = document.getElementById('theoryDesc');
+        const conditionsList = document.getElementById('conditionsList');
+        const phaseStatSpan = document.getElementById('phaseStat');
+        const massStatSpan = document.getElementById('massStat');
+        const radiusStatSpan = document.getElementById('radiusStat');
+        const tempStatSpan = document.getElementById('tempStat');
+        const spinStatSpan = document.getElementById('spinStat');
+        const completionBadge = document.getElementById('completionBadge');
+        const sourceRefSpan = document.getElementById('sourceRef');
+
+        function updateUIFromProgress() {
+            const theory = theories[currentTheoryKey];
+            const params = theory.getParams(formationProgress);
+            phaseStatSpan.innerText = params.phase;
+            massStatSpan.innerText = (currentTheoryKey==="directcollapse"? params.mass + " M☉" : params.mass + " M☉");
+            radiusStatSpan.innerText = params.radius + " км";
+            tempStatSpan.innerText = params.temp;
+            spinStatSpan.innerText = params.spin;
+            theoryTitleSpan.innerText = theory.name;
+            theoryDescSpan.innerText = theory.desc;
+            conditionsList.innerHTML = theory.conditions.map(c => `<li>🔹 ${c}</li>`).join('');
+            sourceRefSpan.innerHTML = `📖 ${theory.source}`;
+            if(formationProgress >= 0.995) {
+                completionBadge.innerHTML = "✅ ЧЁРНАЯ ДЫРА СФОРМИРОВАНА! ✅";
+                completionBadge.classList.add("completed");
+            } else {
+                completionBadge.innerHTML = formationProgress < 0.5 ? "⚫ МИКРО-КОЛЛАПС (локальный уровень)" : "🌌 РОСТ ЧД (масштабный уровень)";
+                completionBadge.classList.remove("completed");
+            }
+        }
+
+        // ГЛАВНАЯ ФУНКЦИЯ ОТРИСОВКИ: ДВЕ ФАЗЫ
+        function drawCanvas() {
+            if(!ctx) return;
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0,0,w,h);
+            
+            // звездный фон (только для внешней фазы делаем более насыщенным)
+            for(let i=0;i<300;i++) {
+                ctx.fillStyle = `rgba(255,240,200,${Math.random()*0.4+0.1})`;
+                ctx.beginPath();
+                ctx.arc( (i*131)%w, (i*271)%h, 1+ (i%3), 0, Math.PI*2);
+                ctx.fill();
+            }
+            
+            const progress = formationProgress;
+            const cx = w/2, cy = h/2;
+            
+            // ----- ФАЗА 1: ЛОКАЛЬНЫЙ МИКРО-ПРОЦЕСС (0 - 0.5) -----
+            if(progress < 0.5) {
+                const localT = progress / 0.5;  // от 0 до 1 внутри микро-фазы
+                // Рисуем внутреннюю область (как бы "внутри звезды" или "внутри коллапсирующей области")
+                ctx.save();
+                ctx.shadowBlur = 0;
+                
+                // 1. Фон коллапсирующей сферы
+                const coreRadius = 40 + (1-localT) * 60;  // сжимается от 100 до 40
+                const gradient = ctx.createRadialGradient(cx, cy, 5, cx, cy, coreRadius);
+                gradient.addColorStop(0, `rgba(255, 100, 30, ${0.6+localT*0.4})`);
+                gradient.addColorStop(0.7, `rgba(180, 50, 20, ${0.5})`);
+                gradient.addColorStop(1, `rgba(30, 10, 5, 0.9)`);
+                ctx.beginPath();
+                ctx.arc(cx, cy, coreRadius, 0, Math.PI*2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                // Эффект сжатия — линии тока, искривление
+                for(let ang=0; ang<Math.PI*2; ang+=Math.PI/6) {
+                    let dx = Math.cos(ang) * coreRadius * 0.8;
+                    let dy = Math.sin(ang) * coreRadius * 0.8;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx+dx*1.2, cy+dy*1.2);
+                    ctx.strokeStyle = `rgba(255, 180, 80, ${0.3+0.3*localT})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+                
+                // Специфические детали для каждой теории на микро-уровне
+                if(currentTheoryKey === "collapse") {
+                    // Железное ядро с пульсацией
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 12 + 5*Math.sin(Date.now()/200), 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(210, 90, 40, 0.9)`;
+                    ctx.fill();
+                    ctx.fillStyle = "white";
+                    ctx.font = "bold 8px monospace";
+                    ctx.fillText("Fe CORE", cx-15, cy-10);
+                } 
+                else if(currentTheoryKey === "primordial") {
+                    // Квантовые флуктуации: множество мерцающих точек
+                    for(let i=0;i<40;i++) {
+                        let angle = Date.now()/300 + i;
+                        let rad = 20 + 15*Math.sin(angle);
+                        ctx.beginPath();
+                        ctx.arc(cx + rad*Math.cos(i), cy + rad*Math.sin(i), 2+Math.sin(Date.now()/100)*1.5, 0, Math.PI*2);
+                        ctx.fillStyle = `rgba(0, 200, 255, ${0.4+0.3*Math.sin(Date.now()/150)})`;
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = "#aaffdd";
+                    ctx.font = "italic 8px monospace";
+                    ctx.fillText("δ-флуктуации", cx-30, cy-20);
+                }
+                else if(currentTheoryKey === "directcollapse") {
+                    // Массивное облако без фрагментации
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, coreRadius*0.8, coreRadius*0.5, 0, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(160, 100, 200, 0.5)`;
+                    ctx.fill();
+                    ctx.fillStyle = "#ccbbff";
+                    ctx.font = "bold 7px monospace";
+                    ctx.fillText("ПЕРВИЧНЫЙ ГАЗ (H/He)", cx-45, cy-15);
+                }
+                else if(currentTheoryKey === "hierarchical") {
+                    // Два сливающихся объекта
+                    let t = localT;
+                    let offset = 25 * (1-t);
+                    ctx.beginPath();
+                    ctx.arc(cx-offset, cy, 14, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(220, 100, 80, 0.9)`;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(cx+offset, cy, 14, 0, Math.PI*2);
+                    ctx.fill();
+                    ctx.fillStyle = "#ffaa88";
+                    ctx.font = "bold 7px monospace";
+                    ctx.fillText("СЛИЯНИЕ", cx-12, cy+25);
+                }
+                
+                ctx.restore();
+                // Текст фазы
+                ctx.font = "bold 12px 'Segoe UI'";
+                ctx.fillStyle = "#ffffbb";
+                ctx.shadowBlur = 0;
+                ctx.fillText("🔬 ЛОКАЛЬНЫЙ МИКРО-КОЛЛАПС", w-190, 30);
+                ctx.font = "10px monospace";
+                ctx.fillStyle = "#ffd9a0";
+                ctx.fillText(`сжатие → сингулярность`, w-180, 50);
+            } 
+            // ----- ФАЗА 2: МАСШТАБНАЯ ЧЁРНАЯ ДЫРА (0.5 - 1.0) -----
+            else {
+                const outerT = (progress - 0.5) / 0.5;  // 0..1 во внешней фазе
+                // Радиус чёрной дыры и аккреции растёт
+                let baseR = 30 + outerT * 60;
+                if(currentTheoryKey === "directcollapse") baseR = 35 + outerT*80;
+                if(currentTheoryKey === "primordial") baseR = 25 + outerT*50;
+                
+                // Аккреционный диск
+                for(let r = baseR+5; r < baseR+55; r+=6){
+                    let opacity = 0.2 + (1-Math.abs(r-(baseR+25))/40)*0.5;
+                    let grad = ctx.createLinearGradient(cx-r, cy, cx+r, cy);
+                    grad.addColorStop(0, `rgba(230, 100, 40, ${opacity*0.7})`);
+                    grad.addColorStop(0.7, `rgba(255, 140, 60, ${opacity*0.5})`);
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, r, r*0.45, 0, 0, Math.PI*2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                }
+                // яркое кольцо
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "#ff8230";
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, baseR-4, (baseR-4)*0.55, 0, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(255, 110, 30, 0.6)`;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                // сингулярность
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.max(12, baseR*0.28), 0, Math.PI*2);
+                ctx.fillStyle = "#000000";
+                ctx.fill();
+                // джеты для некоторых теорий
+                if(outerT > 0.3){
+                    if(currentTheoryKey === "directcollapse"){
+                        ctx.fillStyle = `rgba(180, 130, 255, 0.7)`;
+                        ctx.beginPath(); ctx.moveTo(cx+18, cy-12); ctx.lineTo(cx+48, cy-48); ctx.lineTo(cx+8, cy-22); ctx.fill();
+                        ctx.beginPath(); ctx.moveTo(cx-18, cy-12); ctx.lineTo(cx-48, cy-48); ctx.lineTo(cx-8, cy-22); ctx.fill();
+                    } else if(currentTheoryKey === "hierarchical"){
+                        ctx.fillStyle = `rgba(80, 200, 255, 0.6)`;
+                        ctx.beginPath(); ctx.moveTo(cx+15, cy-10); ctx.lineTo(cx+42, cy-42); ctx.lineTo(cx+5, cy-20); ctx.fill();
+                        ctx.beginPath(); ctx.moveTo(cx-15, cy-10); ctx.lineTo(cx-42, cy-42); ctx.lineTo(cx-5, cy-20); ctx.fill();
+                    } else if(currentTheoryKey === "collapse" && outerT>0.6){
+                        ctx.fillStyle = `rgba(255, 180, 100, 0.5)`;
+                        ctx.beginPath(); ctx.moveTo(cx+12, cy-8); ctx.lineTo(cx+32, cy-32); ctx.lineTo(cx+4, cy-18); ctx.fill();
+                    }
+                }
+                // горизонт событий
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, baseR+12, baseR+8, 0, 0, Math.PI*2);
+                ctx.strokeStyle = `rgba(255, 200, 100, 0.6)`;
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+                // текст масштабной фазы
+                ctx.font = "bold 11px 'Segoe UI'";
+                ctx.fillStyle = "#cceeff";
+                ctx.fillText("🌌 МАСШТАБНЫЙ УРОВЕНЬ: ЧЁРНАЯ ДЫРА", w-210, 30);
+                ctx.font = "9px monospace";
+                ctx.fillStyle = "#ffda99";
+                ctx.fillText("горизонт событий / аккреция", w-180, 52);
+            }
+            
+            // индикатор прогресса всегда
+            ctx.font = "500 10px monospace";
+            ctx.fillStyle = "#ffffffaa";
+            ctx.fillText(`Формирование: ${Math.floor(progress*100)}%`, w-115, 88);
+            if(progress >= 0.99){
+                ctx.font = "bold 9px monospace";
+                ctx.fillStyle = "#ccffaa";
+                ctx.fillText("СТАБИЛЬНАЯ ЧЁРНАЯ ДЫРА", w-165, 108);
+            }
+        }
+        
+        // Анимация прогресса
+        function animate(timestamp){
+            if(!lastTime) lastTime = timestamp;
+            let delta = Math.min(0.05, (timestamp - lastTime)/1000);
+            if(delta > 0.001){
+                let step = delta * 0.45 * speed;
+                let newProgress = formationProgress + step;
+                if(newProgress >= 1.0){
+                    formationProgress = 1.0;
+                } else {
+                    formationProgress = newProgress;
+                }
+                updateUIFromProgress();
+                drawCanvas();
+                lastTime = timestamp;
+            }
+            requestAnimationFrame(animate);
+        }
+        
+        function resetTheoryProgress(){
+            formationProgress = 0.0;
+            lastTime = 0;
+            updateUIFromProgress();
+            drawCanvas();
+        }
+        
+        function changeTheory(){
+            currentTheoryKey = theorySelect.value;
+            resetTheoryProgress();
+        }
+        
+        function updateSpeed(){
+            speed = parseFloat(speedSlider.value);
+            speedValueSpan.innerText = speed.toFixed(2)+"x";
+        }
+        
+        theorySelect.addEventListener('change', changeTheory);
+        speedSlider.addEventListener('input', updateSpeed);
+        
+        updateSpeed();
+        changeTheory();
+        requestAnimationFrame(animate);
+        canvas.addEventListener('click', ()=>{
+            formationProgress = Math.min(1.0, formationProgress + 0.07);
+            updateUIFromProgress();
+            drawCanvas();
+        });
+    })();
+</script>
+</body>
+</html>
